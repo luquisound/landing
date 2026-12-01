@@ -37,8 +37,8 @@ shared top navigation. Short viewports scroll without clipping controls.
 Soundproofing explains benefits and treatment levels for doors, floors and
 roofs in native disclosure controls, with selected diagrams and HTML text.
 Door levels add treated surfaces; floor and roof levels add material layers.
-In Services, soundproofing examples appear in this order: Mustang photographs,
-BMW door-work clip, Silverado photographs and Corsa door-work clip. Service
+In Services, soundproofing examples cover the Mustang and Silverado cabins,
+BMW and Corsa doors, Ranger floor and roof, and F-150 door. Service
 evidence supports both photographs and manually played videos.
 The Mustang collection contains two process photographs followed by its
 exterior; the Silverado contains three process photographs and its exterior
@@ -46,9 +46,9 @@ last in Services. Work adds a Silverado engine-bay photograph before that
 exterior through the case's optional `workOnlyMedia` collection; shared service
 media remain unchanged. Prepared exterior framing is also used by both gallery
 thumbnails.
-Work opens with the Mustang and Silverado soundproofing cases, followed by
-the eight existing case collections. Each of the ten entries describes a
-specific intervention with its available photographs or manually played clips.
+Work opens with the Mustang and Silverado soundproofing cases. Each gallery
+card describes a workshop intervention with photographs or manually played
+clips. Its stable case ID also identifies the work in consultation messages.
 Standalone photographs are no longer equivalent portfolio entries; their
 approved files remain available. Old standalone-photo URLs return to the
 filtered gallery, preserving the selected columns.

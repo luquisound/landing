@@ -22,6 +22,7 @@
   const mediaTitle = document.getElementById("project-media-title");
   const title = document.getElementById("project-title");
   const summary = document.getElementById("project-summary");
+  const stepsHeading = dialog?.querySelector(".project-detail-heading");
   const steps = document.getElementById("project-steps");
   const serviceLinks = document.getElementById("project-service-links");
   const consultation = document.getElementById("project-consult");
@@ -176,9 +177,10 @@
     else dialog.removeAttribute("aria-describedby");
     summary.textContent = project?.summary || "";
     summary.hidden = !project;
+    const projectSteps = project?.steps || [];
     steps.replaceChildren();
-    steps.hidden = !project;
-    (project?.steps || []).forEach(step => {
+    stepsHeading.hidden = steps.hidden = projectSteps.length === 0;
+    projectSteps.forEach(step => {
       const item = document.createElement("li");
       item.textContent = step;
       steps.append(item);

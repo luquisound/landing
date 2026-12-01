@@ -123,6 +123,8 @@ test('work consultations identify the selected case in WhatsApp', async ({ conte
     ['ford-mustang-insonorizacion', 'Ford Mustang', 'Insonorización'],
     ['bmw-335i', 'BMW 335i', 'Asesoramiento'],
     ['abarth-admision', 'Abarth · Admisión', 'Asesoramiento'],
+    ['suv-gris', 'Fiat Fastback · Audio e iluminación', 'Asesoramiento'],
+    ['chevrolet-camaro-ss', 'Chevrolet Camaro SS', 'Personalización'],
   ]) {
     await page.goto('/trabajos.html?trabajo=' + id);
     await page.locator('#project-consult').click();
@@ -489,8 +491,18 @@ test.describe('home video with motion enabled', () => {
 
 test('portfolio contains developed cases and retires standalone-photo links', async ({ page }) => {
   await page.goto('/trabajos.html');
-  await expect(page.locator('.project-card')).toHaveCount(10);
-  await expect(page.locator('.project-card:not([data-case])')).toHaveCount(0);
+  const catalogIds = await page.evaluate(() => window.LuquisoundCases.map(work => work.id));
+  const cards = page.locator('.project-card');
+  expect(await cards.evaluateAll(items => items.map(item => item.dataset.case))).toEqual(catalogIds);
+  for (const category of ['all', 'audio', 'insonorizacion', 'personalizacion']) {
+    const filter = page.locator(`[data-filter="${category}"]`);
+    await filter.click();
+    const visible = await page.locator('.project-card:visible').count();
+    const expected = await page.evaluate(key => window.LuquisoundCases
+      .filter(work => key === 'all' || work.categories.includes(key)).length, category);
+    expect(visible).toBe(expected);
+    await expect(filter.locator('[data-count]')).toHaveText(String(expected).padStart(2, '0'));
+  }
   await page.goto('/trabajos.html?categoria=audio&trabajo=foto-0');
   await expect(page).toHaveURL(/\/trabajos\.html\?categoria=audio$/);
   await expect(page.getByRole('dialog')).toBeHidden();

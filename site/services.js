@@ -9,7 +9,7 @@
       title: "Insonorización",
       description: "Tratamientos en puertas, piso y techo que ayudan a reducir ruidos y vibraciones para viajar en un habitáculo más confortable.",
       topics: [],
-      caseIds: ["ford-mustang-insonorizacion", "bmw-335i", "chevrolet-silverado-insonorizacion", "chevrolet-corsa"]
+      caseIds: ["ford-mustang-insonorizacion", "bmw-335i", "chevrolet-silverado-insonorizacion", "chevrolet-corsa", "ford-ranger", "ford-f150-raptor"]
     },
     audio: {
       title: "Audio",
@@ -19,7 +19,7 @@
         ["Subwoofers e integración", "Equipos bajo asientos o en el baúl, cajas de subwoofer, compartimentos accesibles y controles al alcance del usuario."],
         ["Calibración y ajuste DSP", "Configuración del procesador y medición con micrófono, computadora e instrumental para ajustar el sistema instalado."]
       ],
-      caseIds: ["golf-r32", "peugeot-206", "abarth-dsp", "bmw-335i", "chevrolet-corsa"]
+      caseIds: ["golf-r32", "peugeot-206", "abarth-dsp", "bmw-335i", "chevrolet-corsa", "sea-doo-gti-se"]
     },
     personalizacion: {
       title: "Personalización",
@@ -29,7 +29,7 @@
         ["Cielo estrellado", "Puntos de iluminación en el techo para transformar la presentación del interior."],
         ["Pantallas y conectividad", "Integración de pantallas multimedia y funciones como CarPlay, según la compatibilidad del vehículo y del equipo."]
       ],
-      caseIds: ["mercedes-c63s", "bmw-335i", "suv-gris"],
+      caseIds: ["mercedes-c63s", "bmw-335i", "suv-gris", "mercedes-gle-63-s"],
       clipByCase: { "bmw-335i": "assets/case-bmw-interior.mp4" }
     }
   };
