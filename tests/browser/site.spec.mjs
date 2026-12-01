@@ -125,6 +125,7 @@ test('work consultations identify the selected case in WhatsApp', async ({ conte
     ['abarth-admision', 'Abarth · Admisión', 'Asesoramiento'],
     ['suv-gris', 'Fiat Fastback · Audio e iluminación', 'Asesoramiento'],
     ['chevrolet-camaro-ss', 'Chevrolet Camaro SS', 'Personalización'],
+    ['audi-tt-8j', 'Audi TT 8J negro', 'Asesoramiento'],
   ]) {
     await page.goto('/trabajos.html?trabajo=' + id);
     await page.locator('#project-consult').click();
@@ -492,6 +493,10 @@ test.describe('home video with motion enabled', () => {
 test('portfolio contains developed cases and retires standalone-photo links', async ({ page }) => {
   await page.goto('/trabajos.html');
   const catalogIds = await page.evaluate(() => window.LuquisoundCases.map(work => work.id));
+  expect(catalogIds).toHaveLength(33);
+  expect(catalogIds).not.toContain('volkswagen-amarok');
+  expect(catalogIds).not.toContain('mercedes-glc-43');
+  expect(catalogIds).toContain('volkswagen-amarok-audio');
   const cards = page.locator('.project-card');
   expect(await cards.evaluateAll(items => items.map(item => item.dataset.case))).toEqual(catalogIds);
   for (const category of ['all', 'audio', 'insonorizacion', 'personalizacion']) {
@@ -507,6 +512,67 @@ test('portfolio contains developed cases and retires standalone-photo links', as
   await expect(page).toHaveURL(/\/trabajos\.html\?categoria=audio$/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('button', { name: /^Audio/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('reviewed vehicle projects open the complete gallery with the approved cover', async ({ page }) => {
+  for (const [id, cover, count] of [
+    ['ford-ranger', 'assets/case-ranger-frente.jpg', 4],
+    ['volkswagen-tiguan', 'assets/case-tiguan-puerta.jpg', 2],
+    ['audi-tt-8j', 'assets/case-audi-tt-frente.jpg', 5],
+    ['ford-f150-raptor', 'assets/case-f150-exterior.jpg', 2],
+    ['audi-tt-rs', 'assets/case-audi-ttrs-exterior.jpg', 4],
+    ['mercedes-gle-63-s', 'assets/case-gle-frente.jpg', 3],
+  ]) {
+    await page.goto('/trabajos.html?trabajo=' + id);
+    const dialog = page.locator('#project-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator(`[data-case="${id}"] img`)).toHaveAttribute('src', cover);
+    await expect(page.locator(`[data-case="${id}"] .card-media-label`)).toHaveText(`${count} fotos`);
+    await expect(dialog.locator('#project-image')).toHaveAttribute('src', cover);
+    await expect(dialog.locator('.media-carousel-counter')).toHaveText(`1 / ${count}`);
+  }
+  const catalog = await page.evaluate(() => Object.fromEntries(window.LuquisoundCases
+    .filter(work => ['volkswagen-tiguan', 'audi-tt-rs'].includes(work.id)).map(work => [work.id, work])));
+  expect(JSON.stringify(catalog['volkswagen-tiguan'])).not.toMatch(/subwoofer|baúl|Recoil|Alpine Status/i);
+  expect(JSON.stringify(catalog['audi-tt-rs'])).not.toMatch(/Kenwood|Pioneer|Android Auto|multimedia/i);
+  expect(catalog['audi-tt-rs'].serviceRefs).toEqual(['audio']);
+});
+
+test('service examples keep specific photos and copy while linking to the complete vehicle project', async ({ page }) => {
+  for (const [serviceId, caseId, title, cover] of [
+    ['insonorizacion', 'ford-f150-raptor', 'Ford F-150 Raptor', 'assets/soundproofing.jpg'],
+    ['personalizacion', 'audi-tt-8j', 'Audi TT 8J negro', 'assets/case-audi-tt-interior.jpg'],
+    ['personalizacion', 'mercedes-gle-63-s', 'Mercedes-Benz GLE 63 S', 'assets/stars-warm.jpg'],
+  ]) {
+    if (caseId === 'audi-tt-8j') {
+      await page.goto('/trabajos.html?trabajo=' + caseId);
+      await page.locator('#project-service-links').getByRole('link', { name: 'Personalización', exact: true }).click();
+      await expect(page).toHaveURL(/servicios\.html\?servicio=personalizacion&trabajo=audi-tt-8j$/);
+    } else {
+      await page.goto('/servicios.html?servicio=' + serviceId);
+    }
+    const dialog = page.locator('#service-dialog');
+    await expect(dialog).toBeVisible();
+    const selection = dialog.locator('#service-dialog-clips').getByRole('button', { name: title, exact: true });
+    if (caseId === 'audi-tt-8j') await expect(selection).toHaveAttribute('aria-pressed', 'true');
+    else await selection.click();
+    const example = await page.evaluate(({ caseId, serviceId }) => window.LuquisoundCases
+      .find(work => work.id === caseId).serviceExamples[serviceId], { caseId, serviceId });
+    const photo = dialog.locator('#service-dialog-image');
+    const caption = dialog.locator('#service-dialog-caption');
+    await expect(photo).toHaveAttribute('src', cover);
+    await expect(caption.locator('strong')).toHaveText(`${title} · ${example.title}`);
+    await expect(caption.locator('span')).toHaveText(example.description);
+    await dialog.getByRole('button', { name: 'Foto o video siguiente', exact: true }).click();
+    await expect(photo).toHaveAttribute('src', example.media[1]);
+    await expect(caption.locator('span')).toHaveText(example.description);
+    await dialog.locator('#service-dialog-work-links').getByRole('link', { name: title }).click();
+    await expect(page).toHaveURL(new RegExp('trabajos\\.html\\?trabajo=' + caseId + '$'));
+    await expect(page.locator('#project-dialog')).toBeVisible();
+    const completeWork = await page.evaluate(id => window.LuquisoundCases.find(work => work.id === id), caseId);
+    await expect(page.locator('#project-summary')).toHaveText(completeWork.summary);
+    await expect(page.locator('#project-image')).toHaveAttribute('src', completeWork.media[0].src);
+  }
 });
 
 test('work dialogs preserve modified browser arrow shortcuts', async ({ page }) => {

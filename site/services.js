@@ -54,6 +54,7 @@
   videoRetry.hidden = true;
   let carousel;
   let activeWork;
+  let activeExample;
 
   function releaseVideo() {
     mediaError.hidden = true;
@@ -75,9 +76,9 @@
       video.hidden = false;
     }
     const title = document.createElement("strong");
-    title.textContent = activeWork.title;
+    title.textContent = activeExample?.title ? activeWork.title + " · " + activeExample.title : activeWork.title;
     const description = document.createElement("span");
-    description.textContent = media.title || activeWork.summary;
+    description.textContent = activeExample?.description || media.title || activeWork.summary;
     caption.replaceChildren(title, description);
     caption.hidden = false;
   }
@@ -111,10 +112,11 @@
     video.play().catch(() => {});
   });
 
-  function selectWork(work, media, button) {
+  function selectWork(work, media, example, button) {
     picker.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     releaseVideo();
     activeWork = work;
+    activeExample = example;
     getCarousel().setItems(media);
   }
 
@@ -155,6 +157,7 @@
 
     const cases = Array.isArray(window.LuquisoundCases) ? window.LuquisoundCases : [];
     const works = service.caseIds.map(caseId => cases.find(work => work.id === caseId)).filter(Boolean);
+    works.push(...cases.filter(work => work.serviceExamples?.[id] && !service.caseIds.includes(work.id)));
     links.replaceChildren(...works.map(work => {
       const item = document.createElement("li");
       const link = document.createElement("a");
@@ -177,22 +180,39 @@
 
     picker.replaceChildren();
     const examples = works.map(work => {
+      const example = work.serviceExamples?.[id];
+      if (example) {
+        const media = example.media.map(src => work.media.find(item => item.src === src)).filter(Boolean);
+        return { work, media, example };
+      }
       const videos = work.media.filter(item => item.type === "video");
       const clip = videos.find(item => item.src === service.clipByCase?.[work.id]) || videos[0];
       return { work, media: clip ? [clip] : work.media.filter(item => item.type === "image") };
     }).filter(item => item.media.length);
-    examples.forEach(({ work, media }, index) => {
+    const params = new URLSearchParams(location.search);
+    const requestedWork = params.get("servicio") === id ? params.get("trabajo") : null;
+    const requestedIndex = examples.findIndex(item => item.work.id === requestedWork);
+    const selectedIndex = requestedIndex < 0 ? 0 : requestedIndex;
+    examples.forEach(({ work, media, example }, index) => {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = work.title;
-      button.setAttribute("aria-pressed", String(index === 0));
-      button.addEventListener("click", () => selectWork(work, media, button));
+      button.setAttribute("aria-pressed", String(index === selectedIndex));
+      button.addEventListener("click", () => {
+        selectWork(work, media, example, button);
+        const url = new URL(location.href);
+        if (url.searchParams.has("trabajo")) {
+          url.searchParams.set("trabajo", work.id);
+          history.replaceState(history.state, "", url);
+        }
+      });
       picker.append(button);
-      if (index === 0) selectWork(work, media, button);
+      if (index === selectedIndex) selectWork(work, media, example, button);
     });
     picker.hidden = examples.length < 2;
     if (!examples.length) {
       activeWork = service;
+      activeExample = null;
       getCarousel().setItems([{ type: "image", src: cardImage.getAttribute("src"), alt: cardImage.alt, title: service.title }]);
     }
     return { name: service.title, title: service.title, cta };

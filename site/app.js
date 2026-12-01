@@ -403,6 +403,7 @@ function openService(card, updateHistory = true) {
   }
   const url = new URL(location.href);
   url.searchParams.set("servicio", card.dataset.openService);
+  if (updateHistory) url.searchParams.delete("trabajo");
   if (updateHistory && url.href !== location.href) history.pushState({ ...history.state, luquisoundService: true }, "", url);
   return openDialog(serviceDialog, card);
 }
@@ -440,6 +441,7 @@ if (serviceDialog) {
     }
     const url = new URL(location.href);
     url.searchParams.delete("servicio");
+    url.searchParams.delete("trabajo");
     history.replaceState(history.state, "", url);
   });
   window.addEventListener("popstate", restoreService);

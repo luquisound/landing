@@ -156,35 +156,57 @@ window.LuquisoundCases = [
     id: "ford-ranger",
     title: "Ford Ranger",
     categories: ["insonorizacion", "audio"],
-    summary: "Trabajamos la cabina de esta Ranger en dos visitas. Primero tratamos las puertas y la parte trasera de la cabina. Después desmontamos el interior para insonorizar el piso y el techo e integramos un subwoofer compacto Alpine.",
-    steps: ["Puertas, portón y chapón trasero de cabina con tratamiento de nivel 2.", "Piso y techo con tratamiento de nivel 2 y una capa de material en el capó.", "Instalación del subwoofer Alpine PWE-S800."],
+    summary: "Insonorizamos esta Ranger gris en dos visitas. Empezamos por las puertas, el portón y la chapa trasera de la cabina. Después levantamos el interior para tratar el piso y el techo, aplicamos una capa en el capó e instalamos un subwoofer compacto Alpine PWE-S800.",
     serviceRefs: ["insonorizacion", "audio"],
+    serviceExamples: {
+      insonorizacion: {
+        title: "Tratamiento de la cabina",
+        description: "Con la cabina desarmada aplicamos material en el piso y el techo. El tratamiento también alcanzó las puertas, el portón y la parte trasera de la cabina.",
+        media: ["assets/case-ranger-piso.jpg", "assets/case-ranger-techo.jpg", "assets/case-ranger-puerta.jpg", "assets/case-ranger-frente.jpg"]
+      },
+      audio: {
+        title: "Subwoofer compacto Alpine",
+        description: "Instalamos un subwoofer activo Alpine PWE-S800 en esta Ford Ranger para reforzar los graves del sistema de audio.",
+        media: ["assets/case-ranger-frente.jpg"]
+      }
+    },
     media: [
+      { type: "image", src: "assets/case-ranger-frente.jpg", alt: "Frente de la Ford Ranger gris en el taller", title: "La Ranger en el taller" },
+      { type: "image", src: "assets/case-ranger-puerta.jpg", alt: "Puerta de la Ranger abierta con el revestimiento retirado y el material insonorizante a la vista", title: "Tratamiento de puerta" },
       { type: "image", src: "assets/case-ranger-piso.jpg", alt: "Interior de la Ford Ranger sin asientos, con material de insonorización sobre el piso", title: "Tratamiento del piso" },
       { type: "image", src: "assets/case-ranger-techo.jpg", alt: "Material adherido al techo de la cabina de la Ranger, con el tapizado retirado", title: "Tratamiento del techo" }
     ]
   },
   {
-    id: "volkswagen-amarok",
-    title: "Volkswagen Amarok blanca",
-    categories: ["audio", "insonorizacion"],
-    summary: "Integramos parlantes y amplificación en esta Amarok y conservamos el subwoofer que trajo su dueño. También trabajamos las puertas, el portón y el chapón.",
-    steps: ["Amplificador M SIX, componentes i5 y coaxiales Basic.", "Tratamiento de nivel 2 en puertas, portón y chapón."],
-    serviceRefs: ["audio", "insonorizacion"],
-    media: [
-      { type: "image", src: "assets/case-amarok-frente.jpg", alt: "Vista frontal de la Volkswagen Amarok blanca que recibió el trabajo de audio e insonorización", title: "La Amarok en el taller" }
-    ]
-  },
-  {
     id: "audi-tt-8j",
-    title: "Audi TT 8J",
+    title: "Audi TT 8J negro",
     categories: ["audio", "insonorizacion", "personalizacion"],
-    summary: "El trabajo del TT se hizo en dos visitas. Integramos el audio, tratamos las puertas delanteras y agregamos iluminación Pixel LED. Más adelante ajustamos la ecualización y los comandos al volante.",
-    steps: ["Estéreo Alpine, parlantes Helix y amplificación con DSP.", "Insonorización de nivel 2 en las puertas delanteras."],
+    summary: "Renovamos el audio del TT con un estéreo Alpine, parlantes Helix, un subwoofer y amplificación con DSP. Insonorizamos las dos puertas delanteras e integramos iluminación Pixel LED en el habitáculo. En una segunda visita ajustamos la ecualización y los comandos al volante.",
     serviceRefs: ["audio", "insonorizacion", "personalizacion"],
+    serviceExamples: {
+      audio: {
+        title: "Audio integrado con DSP",
+        description: "Integramos el estéreo Alpine con parlantes Helix, subwoofer y procesamiento digital. En la segunda visita ajustamos la ecualización y los comandos al volante.",
+        media: ["assets/case-audi-tt-alpine.jpg", "assets/case-audi-tt-baul.jpg", "assets/case-audi-tt-frente.jpg"]
+      },
+      insonorizacion: {
+        title: "Las dos puertas delanteras",
+        description: "Hicimos un tratamiento de nivel 2 en las dos puertas delanteras del TT durante la instalación del nuevo sistema de audio.",
+        media: ["assets/case-audi-tt-proceso.jpg", "assets/case-audi-tt-frente.jpg"]
+      },
+      personalizacion: {
+        title: "Pixel LED en el habitáculo",
+        description: "Integramos iluminación Pixel LED en el tablero y las puertas. Con el interior armado, las líneas de luz acompañan las molduras del habitáculo.",
+        media: ["assets/case-audi-tt-interior.jpg", "assets/case-audi-tt-led.jpg", "assets/case-audi-tt-frente.jpg"]
+      }
+    },
     media: [
-      { type: "image", src: "assets/case-audi-tt-led.jpg", alt: "Detalle del revestimiento de puerta del Audi TT 8J con la línea Pixel LED encendida", title: "Iluminación Pixel LED" },
-      { type: "image", src: "assets/case-audi-tt-proceso.jpg", alt: "Habitáculo y puertas del TT 8J desarmados durante la instalación de audio", title: "Interior durante el montaje" }
+      { type: "image", src: "assets/case-audi-tt-frente.jpg", alt: "Frente del Audi TT 8J negro en el taller Luquisound", title: "El TT 8J en el taller" },
+      { type: "image", src: "assets/case-audi-tt-proceso.jpg", alt: "Habitáculo y puertas del TT 8J desarmados durante el montaje", title: "Interior durante el montaje" },
+      { type: "image", src: "assets/case-audi-tt-alpine.jpg", alt: "Pantalla del estéreo Alpine integrada en el tablero del Audi TT 8J", title: "Estéreo Alpine" },
+      { type: "image", src: "assets/case-audi-tt-baul.jpg", alt: "Detalle de la caja de audio en el baúl del Audi TT 8J", title: "Caja de audio en el baúl" },
+      { type: "image", src: "assets/case-audi-tt-interior.jpg", alt: "Líneas de iluminación Pixel LED encendidas en el tablero y la puerta del Audi TT 8J", title: "El habitáculo con Pixel LED" },
+      { type: "image", src: "assets/case-audi-tt-led.jpg", alt: "Detalle de la línea Pixel LED en el revestimiento de la puerta del Audi TT 8J", title: "Detalle del panel iluminado", serviceOnly: true }
     ]
   },
   {
@@ -225,32 +247,62 @@ window.LuquisoundCases = [
     id: "mercedes-gle-63-s",
     title: "Mercedes-Benz GLE 63 S",
     categories: ["personalizacion"],
-    summary: "El cielo estrellado combina puntos de luz con la iluminación cálida del habitáculo. Las tomas de la cabina y la carrocería muestran el resultado en este GLE 63 S.",
+    summary: "Instalamos un cielo estrellado en el techo de este GLE 63 S negro. Desde el habitáculo se ve cómo los puntos de luz se combinan con la iluminación cálida del interior.",
     serviceRefs: ["personalizacion"],
+    serviceExamples: {
+      personalizacion: {
+        title: "Cielo estrellado",
+        description: "Con el cielo estrellado encendido, los puntos de luz se distinguen sobre el tapizado del techo. La iluminación cálida del habitáculo acompaña el efecto.",
+        media: ["assets/stars-warm.jpg", "assets/case-gle-habitaculo.jpg", "assets/case-gle-frente.jpg"]
+      }
+    },
     media: [
       { type: "image", src: "assets/case-gle-frente.jpg", alt: "Frente del Mercedes-Benz GLE 63 S negro en el taller", title: "El GLE 63 S en el taller" },
-      { type: "image", src: "assets/stars-warm.jpg", alt: "Puntos de luz en el techo del habitáculo del GLE con iluminación cálida", title: "Cielo estrellado" }
+      { type: "image", src: "assets/stars-warm.jpg", alt: "Puntos de luz en el techo del habitáculo del GLE con iluminación cálida", title: "Cielo estrellado" },
+      { type: "image", src: "assets/case-gle-habitaculo.jpg", alt: "Vista amplia de los asientos y del techo estrellado del GLE 63 S", title: "El cielo estrellado desde el habitáculo" }
     ]
   },
   {
     id: "volkswagen-tiguan",
     title: "Volkswagen Tiguan",
     categories: ["audio", "insonorizacion"],
-    summary: "Con la puerta desarmada se ve el montaje del parlante Helix y el material de insonorización. El revestimiento vuelve a cubrir ambos al terminar la instalación.",
+    summary: "En la puerta de esta Tiguan blanca montamos un parlante Helix y aplicamos material insonorizante STP. Al quitar el revestimiento se ven el soporte del parlante y la superficie tratada.",
     serviceRefs: ["audio", "insonorizacion"],
+    serviceExamples: {
+      audio: {
+        title: "Parlante Helix en puerta",
+        description: "El parlante Helix queda montado en su soporte detrás del revestimiento. La toma con la puerta abierta permite ver su ubicación en el habitáculo.",
+        media: ["assets/case-tiguan-puerta.jpg", "assets/case-tiguan-interior.jpg"]
+      },
+      insonorizacion: {
+        title: "Tratamiento interior de puerta",
+        description: "La puerta lleva material STP Silver Black Pressure alrededor del soporte del parlante. Con el panel retirado se aprecia la superficie tratada.",
+        media: ["assets/case-tiguan-puerta.jpg", "assets/case-tiguan-interior.jpg"]
+      }
+    },
     media: [
-      { type: "image", src: "assets/case-tiguan-puerta.jpg", alt: "Puerta blanca de la Tiguan desarmada, con material insonorizante y parlante Helix instalado", title: "Tratamiento de puerta" }
+      { type: "image", src: "assets/case-tiguan-puerta.jpg", alt: "Parlante Helix montado en la puerta blanca de la Tiguan, junto a la lámina STP", title: "Parlante Helix y tratamiento de puerta" },
+      { type: "image", src: "assets/case-tiguan-interior.jpg", alt: "Vista del habitáculo y de la puerta abierta de la Tiguan durante el trabajo", title: "La puerta y el habitáculo" }
     ]
   },
   {
     id: "audi-tt-rs",
-    title: "Audi TT RS",
+    title: "Audi TT RS gris",
     categories: ["audio"],
-    summary: "El subwoofer queda integrado en una caja detrás del asiento. La galería muestra su ubicación en el habitáculo de este TT RS gris.",
+    summary: "Integramos un subwoofer en una caja detrás del asiento de este TT RS. Desde el portón se ve el conjunto instalado y el espacio que ocupa entre el respaldo y la parte trasera del auto.",
     serviceRefs: ["audio"],
+    serviceExamples: {
+      audio: {
+        title: "Subwoofer detrás del asiento",
+        description: "La caja del subwoofer se ubica detrás del asiento. Con el portón abierto se aprecia su tamaño y cómo queda integrada al habitáculo del TT RS.",
+        media: ["assets/case-audi-ttrs-subwoofer.jpg", "assets/case-audi-ttrs-baul.jpg", "assets/case-audi-ttrs-completo.jpg"]
+      }
+    },
     media: [
-      { type: "image", src: "assets/case-audi-ttrs-exterior.jpg", alt: "Detalle lateral de la carrocería gris y la rueda trasera del Audi TT RS", title: "Exterior del TT RS" },
-      { type: "image", src: "assets/case-audi-ttrs-subwoofer.jpg", alt: "Caja con subwoofer montada detrás del asiento del TT RS", title: "Integración del subwoofer" }
+      { type: "image", src: "assets/case-audi-ttrs-exterior.jpg", alt: "Detalle lateral de la carrocería gris y la rueda trasera del Audi TT RS", title: "Lateral del TT RS" },
+      { type: "image", src: "assets/case-audi-ttrs-completo.jpg", alt: "Audi TT RS gris completo, visto de tres cuartos delanteros en el taller", title: "Vista completa del TT RS" },
+      { type: "image", src: "assets/case-audi-ttrs-baul.jpg", alt: "Caja del subwoofer y respaldos del TT RS vistos desde el portón abierto", title: "La caja desde el portón" },
+      { type: "image", src: "assets/case-audi-ttrs-subwoofer.jpg", alt: "Caja con subwoofer montada detrás del asiento del TT RS", title: "Subwoofer detrás del asiento" }
     ]
   },
   {
@@ -319,11 +371,18 @@ window.LuquisoundCases = [
     id: "ford-f150-raptor",
     title: "Ford F-150 Raptor",
     categories: ["insonorizacion"],
-    summary: "En esta F-150 Raptor aplicamos material BRÜDER en la puerta. El detalle muestra la superficie tratada al retirar el revestimiento.",
+    summary: "Tratamos las puertas de esta F-150 Raptor blanca con material insonorizante BRÜDER. Al retirar el revestimiento queda a la vista la lámina aplicada sobre la chapa y alrededor del parlante.",
     serviceRefs: ["insonorizacion"],
+    serviceExamples: {
+      insonorizacion: {
+        title: "Puertas tratadas con BRÜDER",
+        description: "Aplicamos lámina BRÜDER detrás del revestimiento de las puertas de esta F-150. En el panel abierto se ve la cobertura alrededor del parlante.",
+        media: ["assets/soundproofing.jpg", "assets/case-f150-exterior.jpg"]
+      }
+    },
     media: [
-      { type: "image", src: "assets/soundproofing.jpg", alt: "Detalle de la lámina BRÜDER aplicada sobre la puerta de la Ford F-150 Raptor", title: "Aplicación de material en la puerta" },
-      { type: "image", src: "assets/case-f150-exterior.jpg", alt: "Vista exterior de la Ford F-150 Raptor blanca", title: "La Raptor en el taller" }
+      { type: "image", src: "assets/case-f150-exterior.jpg", alt: "Vista exterior de la Ford F-150 Raptor blanca", title: "La Raptor en el taller" },
+      { type: "image", src: "assets/soundproofing.jpg", alt: "Detalle de la lámina BRÜDER aplicada en la puerta de la Ford F-150 Raptor", title: "Aplicación de BRÜDER en la puerta" }
     ]
   },
   {
@@ -388,17 +447,6 @@ window.LuquisoundCases = [
     serviceRefs: ["personalizacion"],
     media: [
       { type: "image", src: "assets/case-ram-carplay.jpg", alt: "Tablero de la RAM con la pantalla multimedia encendida en CarPlay", title: "CarPlay en la pantalla central" }
-    ]
-  },
-  {
-    id: "mercedes-glc-43",
-    title: "Mercedes-Benz GLC 43",
-    categories: ["personalizacion"],
-    summary: "Con la rueda retirada se ve el acabado rojo del cáliper. La vista exterior del GLC muestra cómo queda el contraste con las llantas negras y la carrocería blanca.",
-    serviceRefs: ["personalizacion"],
-    media: [
-      { type: "image", src: "assets/case-glc-exterior.jpg", alt: "Mercedes-Benz GLC 43 blanco con llantas negras y cálipers rojos", title: "El GLC con las ruedas montadas" },
-      { type: "image", src: "assets/case-glc-caliper.jpg", alt: "Cáliper rojo a la vista sobre el disco de freno del GLC con la rueda retirada", title: "Detalle del cáliper" }
     ]
   }
 ];

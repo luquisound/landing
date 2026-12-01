@@ -109,6 +109,38 @@ test('rejects catalog entries without a gallery card or valid media', async t =>
   assert.match(issues, /media must be a nonempty array/);
 });
 
+test('accepts a service example selected from the complete work gallery', async t => {
+  const options = await fixture(t, { cases: [{ ...catalog[0], serviceExamples: {
+    audio: { title: 'Integrated speaker', description: 'Speaker mounted in the door.', media: ['assets/photo.jpg'] },
+  } }] });
+  assert.deepEqual(await checkSite(options), []);
+});
+
+test('rejects service examples with unrelated services, incomplete copy or foreign media', async t => {
+  const options = await fixture(t, { cases: [{ ...catalog[0], serviceExamples: {
+    absent: { title: '', description: ' ', media: ['assets/private.jpg'] },
+    audio: { title: 'Speaker', description: 'Door mounting.', media: ['assets/photo.jpg', 'assets/photo.jpg'] },
+  } }] });
+  const issues = (await checkSite(options)).join('\n');
+  assert.match(issues, /serviceExamples.absent must reference a related known service/);
+  assert.match(issues, /serviceExamples.absent must contain a title and description/);
+  assert.match(issues, /serviceExamples.absent.media must contain unique sources from the complete work/);
+  assert.match(issues, /serviceExamples.audio.media must contain unique sources from the complete work/);
+  const unrelated = await fixture(t, { cases: [{ ...catalog[0], serviceRefs: [], serviceExamples: {
+    audio: { title: 'Speaker', description: 'Door mounting.', media: ['assets/photo.jpg'] },
+  } }] });
+  assert.match((await checkSite(unrelated)).join('\n'), /serviceExamples.audio must reference a related known service/);
+});
+
+test('rejects malformed service example containers and empty media selections', async t => {
+  for (const serviceExamples of [null, [], { audio: null }, {
+    audio: { title: 'Speaker', description: 'Door mounting.', media: [] },
+  }]) {
+    const options = await fixture(t, { cases: [{ ...catalog[0], serviceExamples }] });
+    assert.match((await checkSite(options)).join('\n'), /serviceExamples/);
+  }
+});
+
 test('checks catalog media paths even when they do not use the assets prefix', async t => {
   const options = await fixture(t, { cases: [{ ...catalog[0],
     media: [{ type: 'video', src: 'missing.mp4', poster: 'missing.jpg' }] }] });

@@ -160,6 +160,28 @@ export async function checkSite({ root = repositoryRoot, manifest } = {}) {
           }
         }
       }
+      if (entry.serviceExamples !== undefined) {
+        if (!entry.serviceExamples || typeof entry.serviceExamples !== 'object' || Array.isArray(entry.serviceExamples)) {
+          issues.push(`${label}: serviceExamples must be an object keyed by service id`);
+        } else {
+          const mediaSources = new Set((Array.isArray(entry.media) ? entry.media : []).map(medium => medium?.src));
+          for (const [serviceId, example] of Object.entries(entry.serviceExamples)) {
+            const exampleLabel = `${label}: serviceExamples.${serviceId}`;
+            if (!services.has(serviceId) || !Array.isArray(entry.serviceRefs) || !entry.serviceRefs.includes(serviceId)) {
+              issues.push(`${exampleLabel} must reference a related known service`);
+            }
+            if (!example || typeof example.title !== 'string' || !example.title.trim() ||
+                typeof example.description !== 'string' || !example.description.trim()) {
+              issues.push(`${exampleLabel} must contain a title and description`);
+            }
+            if (!Array.isArray(example?.media) || example.media.length === 0 ||
+                example.media.some(source => typeof source !== 'string' || !mediaSources.has(source)) ||
+                new Set(example.media).size !== example.media.length) {
+              issues.push(`${exampleLabel}.media must contain unique sources from the complete work`);
+            }
+          }
+        }
+      }
       const cards = galleryCards.filter(card => card.id === entry.id);
       if (cards.length === 0) issues.push(`${label}: missing gallery card`);
       for (const card of cards) {
