@@ -7,6 +7,25 @@ import test from 'node:test';
 import { buildSite } from '../scripts/build-site.mjs';
 import worker from '../scripts/site-worker.mjs';
 
+function generatedHeaders(rules, pathname) {
+  const headers = new Headers();
+  let matches = false;
+  for (const line of rules.trimEnd().split('\n')) {
+    if (!line.startsWith(' ')) {
+      matches = line === '/*' || line === pathname;
+      continue;
+    }
+    if (!matches) continue;
+    if (line.startsWith('  ! ')) headers.delete(line.slice(4));
+    else {
+      const match = /^  ([^:]+): (.+)$/.exec(line);
+      assert.ok(match, `Invalid generated header: ${line}`);
+      headers.append(match[1], match[2]);
+    }
+  }
+  return headers;
+}
+
 test('production bundle contains approved files and generated security headers without replacing existing output', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'luquisound-build-test-'));
   const output = path.join(root, 'bundle');
@@ -35,13 +54,11 @@ test('production bundle contains approved files and generated security headers w
     assert.deepEqual((await readdir(result.assets)).sort(), ['_headers', 'app.js', 'assets', 'index.html']);
     assert.deepEqual(await readdir(path.join(result.assets, 'assets')), ['selected.mp4']);
     assert.equal(await readFile(path.join(result.assets, 'index.html'), 'utf8'), fixture[1][1]);
-    const [headerPath, ...headerLines] = (await readFile(path.join(result.assets, '_headers'), 'utf8')).trimEnd().split('\n');
-    assert.equal(headerPath, '/*');
-    const staticHeaders = new Headers(headerLines.map((line) => {
-      const match = /^  ([^:]+): (.+)$/.exec(line);
-      assert.ok(match, `Invalid generated header: ${line}`);
-      return [match[1], match[2]];
-    }));
+    const headerRules = await readFile(path.join(result.assets, '_headers'), 'utf8');
+    assert.deepEqual(headerRules.split('\n').filter((line) => line.startsWith('/')), [
+      '/*', '/', '/servicios.html', '/trabajos.html', '/contacto.html',
+    ]);
+    const staticHeaders = generatedHeaders(headerRules, '/app.js');
     const protectedAsset = await worker.fetch(new Request('https://luquisound.com/app.js'), {
       ASSETS: { fetch() { return new Response(fixture[2][1], { headers: { 'Content-Type': 'text/javascript' } }); } },
     });
@@ -51,6 +68,24 @@ test('production bundle contains approved files and generated security headers w
     ]);
     for (const [name, value] of staticHeaders) assert.equal(value, protectedAsset.headers.get(name), name);
     await protectedAsset.body.cancel();
+    for (const pathname of ['/', '/servicios.html', '/trabajos.html', '/contacto.html']) {
+      const documentHeaders = generatedHeaders(headerRules, pathname);
+      const document = await worker.fetch(new Request(`https://luquisound.com${pathname}`), {
+        ASSETS: { fetch() { return new Response('<title>Approved</title>', { headers: staticHeaders }); } },
+      });
+      assert.equal(documentHeaders.get('X-Frame-Options'), null);
+      const policy = documentHeaders.get('Content-Security-Policy');
+      assert.equal(policy.split('frame-ancestors').length, 2);
+      assert.match(policy, /(?:^|; )frame-ancestors https:\/\/vntagencia\.com(?:;|$)/);
+      assert.doesNotMatch(policy, /frame-ancestors 'none'|valmagraphic|,|\*/);
+      for (const [name, value] of documentHeaders) assert.equal(value, document.headers.get(name), `${pathname}: ${name}`);
+      assert.equal(document.headers.get('X-Frame-Options'), null);
+      await document.body.cancel();
+    }
+    for (const pathname of ['/index.html', '/contacto.html/', '/admin/', '/other.html']) {
+      assert.equal(generatedHeaders(headerRules, pathname).get('Content-Security-Policy'), staticHeaders.get('Content-Security-Policy'));
+      assert.equal(generatedHeaders(headerRules, pathname).get('X-Frame-Options'), 'DENY');
+    }
     const generated = (await import(pathToFileURL(path.join(output, 'worker.mjs')).href)).default;
     const metadata = await generated.fetch(new Request('https://luquisound.com/'), { inherited: 'binding' });
     assert.deepEqual(await metadata.json(), { lengths: { '/assets/selected.mp4': video.length }, inherited: 'binding' });
@@ -139,6 +174,8 @@ test('landing canonical redirects preserve navigation and never read assets', as
       assert.equal(response.status, 308);
       assert.equal(response.headers.get('Location'), target);
       assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+      assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+      assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
       assert.equal(await response.text(), '');
     }
   }
@@ -147,6 +184,30 @@ test('landing canonical redirects preserve navigation and never read assets', as
   assert.equal(post.status, 405);
   assert.equal(post.headers.get('Allow'), 'GET, HEAD');
   assert.equal(post.headers.get('Location'), null);
+});
+
+test('only successful public documents allow the exact VNT ancestor', async () => {
+  for (const pathname of ['/', '/servicios.html', '/trabajos.html', '/contacto.html']) {
+    for (const method of ['GET', 'HEAD']) {
+      for (const status of [200, 304, 404, 500]) {
+        const response = await worker.fetch(new Request(`https://luquisound.com${pathname}?from=portfolio`, { method }), {
+          ASSETS: { fetch() { return new Response(null, { status, headers: { 'X-Frame-Options': 'DENY' } }); } },
+        });
+        const allowed = status === 200 || status === 304;
+        assert.equal(response.status, status);
+        assert.match(response.headers.get('Content-Security-Policy'), allowed
+          ? /(?:^|; )frame-ancestors https:\/\/vntagencia\.com(?:;|$)/ : /frame-ancestors 'none'/);
+        assert.equal(response.headers.get('X-Frame-Options'), allowed ? null : 'DENY');
+      }
+    }
+  }
+  for (const pathname of ['/contacto.html/', '/CONTACTO.HTML', '/admin/', '/other.html', '/servicios', '/robots.txt']) {
+    const response = await worker.fetch(new Request(`https://luquisound.com${pathname}`), {
+      ASSETS: { fetch() { return new Response(null); } },
+    });
+    assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+    assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
+  }
 });
 
 test('landing forwards asset requests and range responses under the production security policy', async () => {
