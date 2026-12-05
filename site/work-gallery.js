@@ -189,7 +189,9 @@
     serviceLinks.hidden = !project?.serviceRefs.length;
     (project?.serviceRefs || []).forEach(service => {
       const link = document.createElement("a");
-      link.href = `servicios.html?servicio=${service}`;
+      const serviceQuery = new URLSearchParams({ servicio: service });
+      if (project.serviceExamples?.[service]) serviceQuery.set("trabajo", project.id);
+      link.href = `servicios.html?${serviceQuery}`;
       link.textContent = categories[service];
       serviceLinks.append(link);
     });
@@ -200,7 +202,7 @@
       if (project.serviceRefs.length === 1) contactUrl.searchParams.set("interes", categories[project.serviceRefs[0]]);
     }
     consultation.href = contactUrl.href;
-    const media = project?.media || [{ type: "image", src: sourceImage.getAttribute("src"), alt: sourceImage.alt, title: title.textContent }];
+    const media = project?.media.filter(item => !item.serviceOnly) || [{ type: "image", src: sourceImage.getAttribute("src"), alt: sourceImage.alt, title: title.textContent }];
     // Work-only additions precede the shared final photograph.
     const workMedia = project?.workOnlyMedia?.length
       ? [...media.slice(0, -1), ...project.workOnlyMedia, ...media.slice(-1)]
@@ -255,8 +257,8 @@
 
   function restoreLocation(revealCards = true) {
     const query = new URLSearchParams(window.location.search);
-    // Retired standalone-photo links return to the selected case gallery.
-    if (/^foto-\d+$/.test(query.get("trabajo"))) {
+    // Retired work and standalone-photo links return to the selected gallery.
+    if (query.has("trabajo") && !cards.some(card => cardId(card) === query.get("trabajo"))) {
       const url = new URL(window.location.href);
       url.searchParams.delete("trabajo");
       query.delete("trabajo");

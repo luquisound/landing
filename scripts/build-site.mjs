@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fileContentIssues, manifestIssues, mediaFileSizeLimit, pathIssues,
   readPublicBytes } from './public-policy.mjs';
-import { STATIC_ASSET_HEADERS } from './site-worker.mjs';
+import { PORTFOLIO_DOCUMENT_CSP, PORTFOLIO_DOCUMENT_PATHS, STATIC_ASSET_HEADERS } from './site-worker.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,7 +38,10 @@ export async function buildSite({ root = repositoryRoot, output = path.join(root
     bytesWritten += bytes.length;
   }
   const headers = '/*\n' + Object.entries(STATIC_ASSET_HEADERS)
-    .map(([name, value]) => `  ${name}: ${value}\n`).join('');
+    .map(([name, value]) => `  ${name}: ${value}\n`).join('')
+    + PORTFOLIO_DOCUMENT_PATHS.map((pathname) => `${pathname}\n`
+      + '  ! Content-Security-Policy\n  ! X-Frame-Options\n'
+      + `  Content-Security-Policy: ${PORTFOLIO_DOCUMENT_CSP}\n`).join('');
   await writeFile(path.join(assets, '_headers'), headers, { flag: 'wx' });
   let workerImport = path.relative(output, path.join(root, 'scripts', 'site-worker.mjs')).split(path.sep).join('/');
   if (!workerImport.startsWith('.')) workerImport = `./${workerImport}`;

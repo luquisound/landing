@@ -7,6 +7,9 @@ const contentSecurityPolicy = [
   "frame-src 'none'", "form-action 'self'",
 ].join('; ');
 
+export const PORTFOLIO_DOCUMENT_PATHS = Object.freeze(['/', '/servicios.html', '/trabajos.html', '/contacto.html']);
+export const PORTFOLIO_DOCUMENT_CSP = contentSecurityPolicy.replace("frame-ancestors 'none'", 'frame-ancestors https://vntagencia.com');
+
 export const STATIC_ASSET_HEADERS = Object.freeze({
   'Content-Security-Policy': contentSecurityPolicy,
   'X-Content-Type-Options': 'nosniff',
@@ -20,6 +23,10 @@ function secureResponse(response, url) {
   const result = new Response(response.body, response);
   for (const [name, value] of Object.entries(STATIC_ASSET_HEADERS)) {
     if (name !== 'Strict-Transport-Security' || url.protocol === 'https:') result.headers.set(name, value);
+  }
+  if ((result.status === 200 || result.status === 304) && PORTFOLIO_DOCUMENT_PATHS.includes(url.pathname)) {
+    result.headers.set('Content-Security-Policy', PORTFOLIO_DOCUMENT_CSP);
+    result.headers.delete('X-Frame-Options');
   }
   if (result.headers.get('Content-Type')?.startsWith('text/html')) {
     // Prevent zone-level analytics injection into the approved static pages.
