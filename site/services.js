@@ -162,7 +162,7 @@
       const item = document.createElement("li");
       const link = document.createElement("a");
       const arrow = document.createElement("span");
-      arrow.textContent = "↗";
+      arrow.className = "arrow-ne";
       arrow.setAttribute("aria-hidden", "true");
       link.href = "trabajos.html?trabajo=" + encodeURIComponent(work.id);
       link.append(document.createTextNode(work.title), arrow);
@@ -174,7 +174,7 @@
     allWork.href = "trabajos.html?categoria=" + encodeURIComponent(id);
     allWork.replaceChildren(document.createTextNode("Ver todos los trabajos de " + service.title + " "));
     const arrow = document.createElement("span");
-    arrow.textContent = "↗";
+    arrow.className = "arrow-ne";
     arrow.setAttribute("aria-hidden", "true");
     allWork.append(arrow);
 

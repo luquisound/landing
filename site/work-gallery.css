@@ -30,7 +30,7 @@
 .work-gallery-page .card-caption strong { display: block; font-family: var(--display); font-size: clamp(.9375rem, 1.4vw, 1.25rem); font-weight: 700; font-stretch: 125%; line-height: 1.4; overflow-wrap: anywhere; }
 .work-gallery-page .card-tags { display: block; margin-top: 6px; color: rgb(255 255 255 / .8); font-size: .75rem; }
 .work-gallery-page .card-media-label { position: absolute; top: 16px; left: 16px; padding: 6px 10px; border: 1px solid rgb(255 255 255 / .3); border-radius: var(--control-radius); background: rgb(0 0 0 / .75); color: var(--white); font-size: .75rem; letter-spacing: .03em; }
-.work-gallery-page .card-open { margin-left: auto; color: var(--yellow); font-size: 1.5rem; }
+.work-gallery-page .card-caption > .arrow-ne { margin-left: auto; color: var(--yellow); }
 .work-gallery-page.gallery-motion .project-card { transition: opacity var(--duration-reveal) var(--ease), transform var(--duration-reveal) var(--ease); }
 .work-gallery-page.gallery-motion .project-card:not(.is-visible) { opacity: 0; transform: translateY(18px); }
 .work-gallery-page .project-card.is-visible { opacity: 1; transform: none; }
