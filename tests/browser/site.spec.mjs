@@ -494,6 +494,13 @@ test('the featured work and both footer links fit after following the home ancho
           return rect.height >= 44 && rect.top >= headerBottom && rect.bottom <= innerHeight;
         });
     }), { message: `Featured work at ${width}×${height}` }).toBe(true);
+    if (width >= 700) {
+      const covers = await page.locator('.featured-image').evaluateAll(images => images.map(image => {
+        const { width, height } = image.getBoundingClientRect();
+        return width / height;
+      }));
+      for (const ratio of covers) expect(ratio).toBeCloseTo(4 / 3, 2);
+    }
   }
 });
 
