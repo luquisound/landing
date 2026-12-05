@@ -474,6 +474,29 @@ test('the home features three real cases with working deep links and reduced-mot
   expect(videoRequests).toEqual([]);
 });
 
+test('the featured work and both footer links fit after following the home anchor', async ({ page, isMobile }) => {
+  const sizes = isMobile
+    ? [[320, 480], [360, 640], [390, 844], [480, 320], [812, 375]]
+    : [[768, 1024], [1024, 600], [1280, 720], [1440, 900]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('link', { name: 'Ver trabajos', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => {
+      const headerBottom = document.getElementById('site-header').getBoundingClientRect().bottom;
+      const headingTop = document.querySelector('.featured-heading').getBoundingClientRect().top;
+      const links = [...document.querySelectorAll('#trabajos-destacados a')];
+      return Math.abs(headingTop - headerBottom - 24) <= 1 &&
+        document.documentElement.scrollHeight - scrollY - innerHeight <= 1 &&
+        links.length === 5 && links.every(link => {
+          const rect = link.getBoundingClientRect();
+          return rect.height >= 44 && rect.top >= headerBottom && rect.bottom <= innerHeight;
+        });
+    }), { message: `Featured work at ${width}×${height}` }).toBe(true);
+  }
+});
+
 test('home and portfolio reflow with enlarged text on narrow and landscape screens', async ({ page }) => {
   for (const [width, height] of [[320, 568], [812, 375]]) {
     await page.setViewportSize({ width, height });
