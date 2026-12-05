@@ -483,17 +483,24 @@ test('the featured work and both footer links fit after following the home ancho
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     await page.getByRole('link', { name: 'Ver trabajos', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => {
-      const headerBottom = document.getElementById('site-header').getBoundingClientRect().bottom;
-      const headingTop = document.querySelector('.featured-heading').getBoundingClientRect().top;
-      const links = [...document.querySelectorAll('#trabajos-destacados a')];
-      return Math.abs(headingTop - headerBottom - 24) <= 1 &&
-        document.documentElement.scrollHeight - scrollY - innerHeight <= 1 &&
-        links.length === 5 && links.every(link => {
-          const rect = link.getBoundingClientRect();
-          return rect.height >= 44 && rect.top >= headerBottom && rect.bottom <= innerHeight;
-        });
-    }), { message: `Featured work at ${width}×${height}` }).toBe(true);
+    await expect(async () => {
+      const layout = await page.evaluate(() => {
+        const headerBottom = document.getElementById('site-header').getBoundingClientRect().bottom;
+        const headingTop = document.querySelector('.featured-heading').getBoundingClientRect().top;
+        const links = [...document.querySelectorAll('#trabajos-destacados a')];
+        return {
+          headingGap: headingTop - headerBottom,
+          remainingScroll: document.documentElement.scrollHeight - scrollY - innerHeight,
+          linksVisible: links.map(link => {
+            const rect = link.getBoundingClientRect();
+            return rect.height >= 44 && rect.top >= headerBottom && rect.bottom <= innerHeight;
+          }),
+        };
+      });
+      expect(Math.abs(layout.headingGap - 24), 'Heading offset error').toBeLessThanOrEqual(1);
+      expect(layout.remainingScroll, 'Scroll below the featured work').toBeLessThanOrEqual(1);
+      expect(layout.linksVisible).toEqual([true, true, true, true, true]);
+    }, `Featured work at ${width}×${height}`).toPass({ timeout: 5000 });
     if (width >= 700) {
       const covers = await page.locator('.featured-image').evaluateAll(images => images.map(image => {
         const { width, height } = image.getBoundingClientRect();

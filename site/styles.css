@@ -113,7 +113,7 @@ strong, b { font-weight: 400; }
 .featured-heading { max-width: 880px; }
 .featured-heading .eyebrow { color: var(--yellow); margin-bottom: clamp(6px, 1.2dvh, 16px); }
 .featured-heading h2 { font-size: clamp(2rem, min(4.5vw, 7dvh), 4rem); line-height: 1.15; }
-.featured-heading > p:last-child { max-width: 52ch; margin-top: clamp(8px, 1.6dvh, 24px); color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
+.featured-heading > p:last-child { margin-top: clamp(8px, 1.6dvh, 24px); color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
 .featured-grid { display: grid; align-content: center; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-3); }
 .featured-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }
 .featured-image { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface); }
