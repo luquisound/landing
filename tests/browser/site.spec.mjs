@@ -48,7 +48,7 @@ test('consultation validates input and opens WhatsApp with an encoded message', 
   await page.goto('/contacto.html?interes=Insonorizaci%C3%B3n');
   const vehicle = page.getByLabel('¿Qué auto tenés?');
   const year = page.getByLabel('Año', { exact: true });
-  const idea = page.getByLabel('Contanos tu idea (opcional)', { exact: true });
+  const idea = page.getByLabel('Tu idea (opcional)', { exact: true });
   const consult = page.getByRole('button', { name: 'Consultar por WhatsApp' });
   await expect(page.getByLabel('¿Qué te interesa?')).toHaveValue('Insonorización');
   await expect(vehicle).toBeFocused();
@@ -97,7 +97,7 @@ test('consultation accepts year boundaries and optional ideas on keyboard resubm
   await page.goto('/contacto.html');
   const vehicle = page.getByLabel('¿Qué auto tenés?');
   const year = page.getByLabel('Año', { exact: true });
-  const idea = page.getByLabel('Contanos tu idea (opcional)', { exact: true });
+  const idea = page.getByLabel('Tu idea (opcional)', { exact: true });
   await expect(page.getByLabel('¿Qué te interesa?')).toHaveValue('Asesoramiento');
   await expect(page.locator('label[for="vehicle-year"]')).toBeVisible();
   await vehicle.fill('Chevrolet Corsa');
@@ -146,6 +146,28 @@ test('a contact link with an unknown work ID keeps the standard consultation', a
     'Hola Luquisound. Tengo un Renault Clio 2015.\n\nMe interesa: Asesoramiento.');
 });
 
+test('the complete contact page fits common viewports without covering its links or fields', async ({ page, isMobile }) => {
+  const sizes = isMobile
+    ? [[320, 568], [360, 480], [390, 844], [480, 320], [568, 320], [812, 375]]
+    : [[768, 1024], [1024, 600], [1280, 480], [1366, 768], [1440, 900]];
+  await page.goto('/contacto.html');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.evaluate(() => {
+      const root = document.documentElement;
+      if (root.scrollWidth > innerWidth || root.scrollHeight > innerHeight) return false;
+      const header = document.getElementById('site-header').getBoundingClientRect();
+      const float = document.getElementById('floating-whatsapp').getBoundingClientRect();
+      return [...document.querySelectorAll('main :is(input, select, textarea, button, a)')].every(control => {
+        const rect = control.getBoundingClientRect();
+        const clearOfFloat = rect.right <= float.left || rect.left >= float.right || rect.bottom <= float.top || rect.top >= float.bottom;
+        return clearOfFloat && rect.height >= 44 && rect.top >= header.bottom && rect.bottom <= innerHeight;
+      });
+    }), { message: `Contact layout at ${width}×${height}` }).toBe(true);
+  }
+});
+
 test('focused consultation controls stay below the header on short and enlarged-text screens', async ({ page }) => {
   for (const [width, height, fontSize] of [[360, 480, 16], [812, 375, 32]]) {
     await page.setViewportSize({ width, height });
@@ -164,6 +186,29 @@ test('focused consultation controls stay below the header on short and enlarged-
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+});
+
+test('contact keeps the active field and floating link above an overlay keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/contacto.html');
+  const idea = page.getByLabel('Tu idea (opcional)');
+  await idea.fill('Mejorar el audio');
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { configurable: true, value: 370 });
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(() => idea.evaluate(element => {
+    const field = element.getBoundingClientRect();
+    const float = document.getElementById('floating-whatsapp').getBoundingClientRect();
+    return field.top >= document.getElementById('site-header').getBoundingClientRect().bottom
+      && field.bottom <= float.top && float.bottom <= visualViewport.height;
+  })).toBe(true);
+  await page.evaluate(() => {
+    delete visualViewport.height;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await expect(idea).toHaveValue('Mejorar el audio');
 });
 
 test('mobile menu links navigate by pointer, touch and keyboard', async ({ page, isMobile }) => {
@@ -203,9 +248,11 @@ test('mobile menu links navigate by pointer, touch and keyboard', async ({ page,
 
 test('floating WhatsApp stays visible while editing and scrolling and opens the direct chat', async ({ context, page }) => {
   const destinations = await interceptWhatsApp(context);
-  for (const width of [360, 1280]) {
+  for (const [width, enlargedText] of [[360, false], [1280, false], [360, true]]) {
     await page.setViewportSize({ width, height: 480 });
     await page.goto('/contacto.html');
+    if (enlargedText) await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.evaluate(() => document.fonts.ready);
     const floating = page.getByRole('link', { name: 'Abrir WhatsApp directamente' });
     await expect(floating).toBeVisible();
     await expect(floating).toBeInViewport({ ratio: 1 });
@@ -220,7 +267,6 @@ test('floating WhatsApp stays visible while editing and scrolling and opens the 
     const submit = page.getByRole('button', { name: 'Consultar por WhatsApp' });
     await submit.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect(submit).toBeInViewport({ ratio: 1 });
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(floating).toBeVisible();
     expect(await floating.boundingBox()).toEqual(bounds);
     expect(await submit.evaluate(element => {
@@ -228,6 +274,7 @@ test('floating WhatsApp stays visible while editing and scrolling and opens the 
       return element.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2));
     })).toBe(true);
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    if (enlargedText) expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(floating).toBeVisible();
     expect(await floating.boundingBox()).toEqual(bounds);
     const count = destinations.length;
