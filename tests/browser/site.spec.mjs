@@ -453,6 +453,11 @@ test('the home features three real cases with working deep links and reduced-mot
   await expect(video).toHaveJSProperty('paused', true);
   await expect(video).toHaveJSProperty('controls', false);
   await expect(video).toHaveJSProperty('loop', true);
+  await page.getByRole('link', { name: 'Ver trabajos', exact: true }).click();
+  await expect(page).toHaveURL(/#trabajos-destacados$/);
+  const headingGap = await page.locator('.featured-heading').evaluate(heading =>
+    heading.getBoundingClientRect().top - document.getElementById('site-header').getBoundingClientRect().bottom);
+  expect(headingGap).toBeCloseTo(24, 0);
   const cases = [
     ['ford-mustang-insonorizacion', 'Ford Mustang'],
     ['bmw-335i', 'BMW 335i'],
