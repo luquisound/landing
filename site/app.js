@@ -488,9 +488,21 @@ if (consultationForm) {
     });
   }
   contactShell.addEventListener("focusin", event => keepConsultationFocusVisible(event.target));
-  const restoreContactFocusVisibility = () => keepConsultationFocusVisible(document.activeElement);
+  const viewport = window.visualViewport;
+  function updateContactViewport() {
+    // Some mobile keyboards shrink only the visual viewport, leaving fixed controls behind them.
+    const coveredHeight = viewport?.scale === 1 ? Math.max(0, window.innerHeight - Math.round(viewport.height)) : 0;
+    document.body.style.setProperty("--contact-covered-height", `${coveredHeight}px`);
+    document.body.style.setProperty("--contact-covered-bottom", `${Math.max(0, coveredHeight - (viewport?.offsetTop ?? 0))}px`);
+  }
+  const restoreContactFocusVisibility = () => {
+    updateContactViewport();
+    keepConsultationFocusVisible(document.activeElement);
+  };
+  updateContactViewport();
   window.addEventListener("resize", restoreContactFocusVisibility);
-  window.visualViewport?.addEventListener("resize", restoreContactFocusVisibility);
+  viewport?.addEventListener("resize", restoreContactFocusVisibility);
+  viewport?.addEventListener("scroll", updateContactViewport);
   window.addEventListener("pageshow", (event) => {
     if (event.persisted || !hasSelectedInterest) return;
     vehicleField.focus({ preventScroll: true });
