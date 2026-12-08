@@ -16,7 +16,7 @@
     "verify": "npm run check && npm run check:site && npm test && npm run test:browser"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "wrangler": "4.171.0"
   }
 }
