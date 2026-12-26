@@ -360,6 +360,80 @@ test('service dialogs restore history and focus, then preselect the consultation
   await expect(page.getByLabel('¿Qué auto tenés?')).toBeFocused();
 });
 
+test('a service example survives initial loading, Back from Work and a direct reload', async ({ page }) => {
+  const pending = Promise.withResolvers();
+  await page.route('**/assets/soundproofing.jpg', async route => {
+    await pending.promise;
+    await route.continue();
+  });
+  const example = page.getByRole('button', { name: 'Peugeot 206', exact: true });
+  try {
+    await page.goto('/servicios.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-open-service="audio"]').click();
+    await example.click();
+    await expect(example).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    pending.resolve();
+  }
+  await page.waitForLoadState('load');
+  await expect(example).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/servicios\.html\?servicio=audio&trabajo=peugeot-206$/);
+  await page.locator('#service-dialog-work-links').getByRole('link', { name: 'Peugeot 206' }).click();
+  await expect(page.locator('#project-title')).toHaveText('Peugeot 206');
+  await page.goBack();
+  await expect(example).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(example).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/servicios\.html$/);
+});
+
+test('restoring a cached service keeps the chosen example and open treatment', async ({ page }) => {
+  await page.goto('/servicios.html?servicio=insonorizacion');
+  const example = page.getByRole('button', { name: 'Chevrolet Silverado', exact: true });
+  await example.click();
+  const sector = page.locator('.service-sector').first();
+  await sector.locator('summary').click();
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(sector).toHaveJSProperty('open', true);
+  await expect(example).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#service-dialog-image')).toBeVisible();
+});
+
+test('closing a shared work focuses the visible filter, including cases outside it', async ({ page }) => {
+  for (const query of ['', 'categoria=insonorizacion&columnas=2&']) {
+    await page.goto('/trabajos.html?' + query + 'trabajo=ram-multimedia');
+    await expect(page.locator('#project-title')).toHaveText('RAM · Multimedia');
+    await page.keyboard.press('Escape');
+    const filter = page.locator('.filter[aria-pressed="true"]');
+    await expect(filter).toBeFocused();
+    await expect(filter).toBeInViewport({ ratio: 1 });
+    expect(await filter.evaluate(node => node.getBoundingClientRect().top >=
+      document.getElementById('site-header').getBoundingClientRect().bottom)).toBe(true);
+    expect(new URL(page.url()).search).toBe(query ? '?categoria=insonorizacion&columnas=2' : '');
+  }
+});
+
+test('changing work from the footer starts at the new photo and keeps focus visible', async ({ page, isMobile }) => {
+  await page.goto('/trabajos.html');
+  const opener = page.locator('.card-mustang');
+  await opener.click();
+  const dialog = page.locator('#project-dialog');
+  const image = dialog.locator('#project-image');
+  await expect(image).toBeVisible();
+  await dialog.locator('#project-next').click();
+  await expect(image).toHaveAttribute('src', 'assets/case-silverado-piso.jpg');
+  await expect(dialog).toHaveJSProperty('scrollTop', 0);
+  await expect(image).toBeInViewport({ ratio: 0.99 });
+  await expect(dialog.locator(':focus')).toBeInViewport();
+  if (isMobile) await expect(dialog.locator('[data-close-dialog]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+});
+
 test('work filters, photo navigation and Back preserve the selected gallery', async ({ page }) => {
   await page.goto('/trabajos.html');
   const filter = page.getByRole('button', { name: /^Insonorización/ });
@@ -576,6 +650,143 @@ test.describe('home video with motion enabled', () => {
     await expect(page.locator('#hero-video')).toHaveJSProperty('paused', true);
     await expect(page.locator('.hero-poster')).toBeVisible();
     expect(videoRequests).toEqual([]);
+  });
+});
+
+test('the first painted layout has a stable header, gallery filters and contact button', async ({ page }) => {
+  await page.addInitScript(() => {
+    const positions = () => ['#site-header', 'main', '#gallery', '#whatsapp-consultation'].map(selector => {
+      const node = document.querySelector(selector);
+      if (!node) return null;
+      const { top, height } = node.getBoundingClientRect();
+      return [top, height];
+    });
+    window.layoutAtPaint = new Promise(resolve => {
+      function measure() {
+        if (document.querySelector('main')) resolve(positions());
+        else requestAnimationFrame(measure);
+      }
+      requestAnimationFrame(measure);
+    });
+    window.currentLayout = positions;
+  });
+  for (const url of ['/trabajos.html', '/contacto.html', '/servicios.html', '/']) {
+    await page.goto(url);
+    const [first, settled] = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [await window.layoutAtPaint, window.currentLayout()];
+    });
+    for (const [index, rect] of settled.entries()) {
+      if (!rect) continue;
+      expect(first[index], url).not.toBeNull();
+      expect(Math.abs(first[index][0] - rect[0]), url + ' top').toBeLessThanOrEqual(1);
+      // The gallery grid can rebalance as fonts finish loading.
+      if (index !== 1) expect(Math.abs(first[index][1] - rect[1]), url + ' height').toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+for (const [id, file] of [
+  ['ford-mustang-insonorizacion', 'case-mustang-tunel.jpg'],
+  ['bmw-335i', 'case-bmw.jpg'],
+]) {
+  test('a direct work reserves the image area and defers unrelated gallery covers for ' + id, async ({ page }) => {
+    const requested = [];
+    page.on('request', request => {
+      if (request.url().endsWith('.jpg')) requested.push(request.url().split('/').at(-1));
+    });
+    const pending = Promise.withResolvers();
+    await page.route('**/assets/' + file, async route => {
+      await pending.promise;
+      await route.continue();
+    }, { times: 1 });
+    const stage = page.locator('#project-dialog .lightbox-stage');
+    const area = () => stage.evaluate(async node => {
+      await document.fonts.ready;
+      const box = node.getBoundingClientRect();
+      return [box.x, box.y, box.width, box.height];
+    });
+    let before;
+    try {
+      await page.goto('/trabajos.html?trabajo=' + id, { waitUntil: 'domcontentloaded' });
+      await expect(stage).toHaveAttribute('aria-busy', 'true');
+      await expect.poll(() => requested).toEqual([file]);
+      before = await area();
+    } finally {
+      pending.resolve();
+    }
+    await expect(page.locator('#project-image')).toBeVisible();
+    await expect(stage).not.toHaveAttribute('aria-busy', 'true');
+    const after = await area();
+    for (const [i, value] of before.entries()) {
+      expect(Math.abs(value - after[i]), id + ' image bounds').toBeLessThanOrEqual(1);
+    }
+    expect(requested).not.toContain('case-silverado-insonorizacion.jpg');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.card-silverado img')).toBeVisible();
+    await expect.poll(() => requested).toContain('case-silverado-insonorizacion.jpg');
+  });
+}
+
+test('data saver loads only the photos selected in the viewer', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { configurable: true,
+      value: { saveData: true, addEventListener() {} } });
+  });
+  const photos = new Set();
+  page.on('request', request => {
+    if (request.url().endsWith('.jpg')) photos.add(request.url().split('/').at(-1));
+  });
+  await page.goto('/trabajos.html?trabajo=ford-mustang-insonorizacion');
+  const image = page.locator('#project-image');
+  await expect(image).toHaveAttribute('src', 'assets/case-mustang-tunel.jpg');
+  expect([...photos]).toEqual(['case-mustang-tunel.jpg']);
+  await page.getByRole('button', { name: 'Foto o video siguiente', exact: true }).click();
+  await expect(image).toHaveAttribute('src', 'assets/case-mustang-trasera.jpg');
+  expect([...photos]).toEqual(['case-mustang-tunel.jpg', 'case-mustang-trasera.jpg']);
+});
+
+test('filtering while the leading cover is delayed loads the new first result', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const pending = Promise.withResolvers();
+  await page.route('**/assets/case-mustang-insonorizacion.jpg', async route => {
+    await pending.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto('/trabajos.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-filter="audio"]').click();
+    const cover = page.locator('[data-case="bmw-335i"] img');
+    await expect(cover).toBeVisible();
+    await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  } finally {
+    pending.resolve();
+  }
+  await page.waitForLoadState('load');
+});
+
+test('static navigation and covers survive an unavailable script', async ({ page }) => {
+  for (const script of ['app.js', 'work-gallery.js']) {
+    await page.route('**/' + script, route => route.abort(), { times: 1 });
+    await page.goto('/trabajos.html?trabajo=bmw-335i');
+    await expect(page.locator('.card-mustang img')).toBeVisible();
+    await expect.poll(() => page.locator('.card-mustang img').evaluate(img => img.naturalWidth)).toBe(1800);
+    const menu = page.locator('#menu-toggle');
+    if (await menu.isVisible()) await menu.click();
+    await expect(page.locator('#navigation')).toBeVisible();
+    await expect(page.locator('.card-mustang')).toHaveAttribute('href', 'assets/case-mustang-insonorizacion.jpg');
+  }
+});
+
+test.describe('gallery without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('direct URLs still expose linked photos and the main navigation', async ({ page }) => {
+    await page.goto('/trabajos.html?trabajo=ram-multimedia');
+    await expect(page.locator('.project-card:visible')).toHaveCount(33);
+    await expect(page.locator('.card-mustang')).toHaveAttribute('href', 'assets/case-mustang-insonorizacion.jpg');
+    await expect.poll(() => page.locator('.card-mustang img').evaluate(img => img.naturalWidth)).toBe(1800);
+    await expect(page.locator('#navigation')).toBeVisible();
+    await expect(page.locator('#gallery')).toBeHidden();
   });
 });
 

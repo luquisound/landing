@@ -20,6 +20,8 @@
   const mediaRegion = dialog?.querySelector(".project-visual");
   const mediaStage = dialog?.querySelector(".lightbox-stage");
   const mediaTitle = document.getElementById("project-media-title");
+  const description = dialog?.querySelector(".project-description");
+  const closeButton = dialog?.querySelector("[data-close-dialog]");
   const title = document.getElementById("project-title");
   const summary = document.getElementById("project-summary");
   const stepsHeading = dialog?.querySelector(".project-detail-heading");
@@ -64,6 +66,7 @@
   }
 
   function applyFilter(category, updateUrl = false, revealCards = true) {
+    wall.classList.remove("loading-lead");
     const selectedCategory = Object.hasOwn(categories, category) ? category : "all";
     filters.forEach(button => {
       const selected = button.dataset.filter === selectedCategory;
@@ -125,7 +128,6 @@
     onShow(media, index) {
       releaseVideo();
       activeMediaIndex = index;
-      mediaStage.dataset.mediaType = media.type;
       if (media.type === "video") {
         video.setAttribute("aria-label", media.alt || media.title);
         video.poster = media.poster || "";
@@ -147,7 +149,6 @@
   function releaseMedia() {
     carousel.clear();
     releaseVideo();
-    delete mediaStage.dataset.mediaType;
     delete mediaStage.dataset.photoCrop;
     mediaTitle.textContent = "";
   }
@@ -209,7 +210,7 @@
       : media;
     dialog.classList.toggle("has-case", Boolean(project));
     if (card.dataset.photoCrop) mediaStage.dataset.photoCrop = card.dataset.photoCrop;
-    carousel.setItems(workMedia);
+    carousel.setItems(workMedia, sourceImage);
     updateCounter();
     if (updateUrl) updateWorkUrl();
   }
@@ -217,7 +218,8 @@
   function openProject(card, pushHistory = true) {
     if (typeof dialog.showModal !== "function") return false;
     selectProject(card, false);
-    const opener = card.hidden ? filters.find(button => button.classList.contains("is-active")) : card;
+    const fromGallery = pushHistory || window.history.state?.luquisoundWork;
+    const opener = fromGallery && !card.hidden ? card : filters.find(button => button.classList.contains("is-active"));
     if (!ui.openDialog(dialog, opener)) return false;
     if (pushHistory) updateWorkUrl(true);
     return true;
@@ -228,8 +230,13 @@
     if (!visible.length) return;
     const index = (visible.indexOf(activeCard) + direction + visible.length) % visible.length;
     selectProject(visible[index]);
+    dialog.scrollTop = 0;
+    if (description) description.scrollTop = 0;
     if (!dialog.contains(document.activeElement)) {
       (direction < 0 ? previous : next).focus({ preventScroll: true });
+    }
+    if (document.activeElement.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom) {
+      closeButton?.focus({ preventScroll: true });
     }
   }
 
@@ -276,6 +283,7 @@
   }
 
   dialog.addEventListener("close", () => {
+    wall.classList.remove("defer-covers");
     releaseMedia();
     activeCard = null;
     if (restoringHistory) {
@@ -333,6 +341,20 @@
   }
 
   restoreLocation(false);
+  // Defer lazy covers only for direct entries. In-page opens keep the loaded gallery and scroll.
+  if (dialog.open) wall.classList.add("defer-covers");
+  if (!dialog.open && !cards[0].hidden) {
+    const lead = cards[0].querySelector("img");
+    if (!lead.complete && !motionPreference.matches) {
+      // Reuse the reveal observer to prioritize visible covers until the first load or scroll.
+      wall.classList.add("loading-lead");
+      const reveal = () => wall.classList.remove("loading-lead");
+      lead.addEventListener("load", reveal, { once: true });
+      lead.addEventListener("error", reveal, { once: true });
+      window.addEventListener("scroll", reveal, { passive: true, once: true });
+    }
+    lead.loading = "eager";
+  }
   applyMotionPreference();
   motionPreference.addEventListener("change", applyMotionPreference);
   document.querySelectorAll("[data-gallery-controls]").forEach(element => { element.hidden = false; });

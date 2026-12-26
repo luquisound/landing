@@ -116,6 +116,7 @@
     picker.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     releaseVideo();
     activeWork = work;
+    dialog.dataset.work = work.id;
     activeExample = example;
     getCarousel().setItems(media);
   }
@@ -130,6 +131,7 @@
     const service = services[id];
     if (!service) return null;
     dialog.dataset.service = id;
+    delete dialog.dataset.work;
     soundproofing.hidden = id !== "insonorizacion";
     soundproofing.querySelectorAll("details").forEach(item => { item.open = false; });
     topics.hidden = service.topics.length === 0;
@@ -201,10 +203,8 @@
       button.addEventListener("click", () => {
         selectWork(work, media, example, button);
         const url = new URL(location.href);
-        if (url.searchParams.has("trabajo")) {
-          url.searchParams.set("trabajo", work.id);
-          history.replaceState(history.state, "", url);
-        }
+        url.searchParams.set("trabajo", work.id);
+        history.replaceState(history.state, "", url);
       });
       picker.append(button);
       if (index === selectedIndex) selectWork(work, media, example, button);
@@ -219,7 +219,10 @@
   }
 
   dialog.addEventListener("close", releaseMedia);
-  window.addEventListener("pagehide", releaseMedia);
+  window.addEventListener("pagehide", event => {
+    if (event.persisted) video.pause();
+    else releaseMedia();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) video.pause();
   });

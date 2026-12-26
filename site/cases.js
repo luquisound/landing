@@ -9,7 +9,7 @@ window.LuquisoundCases = [
     steps: ["Material de insonorización sobre el piso y el túnel central, con los asientos retirados.", "Detalles del tratamiento en la zona trasera del habitáculo.", "Vista exterior del Mustang en el taller."],
     serviceRefs: ["insonorizacion"],
     media: [
-      { type: "image", src: "assets/case-mustang-tunel.jpg", alt: "Detalle del material de insonorización sobre el piso y el túnel del Mustang", title: "Piso y túnel central" },
+      { type: "image", src: "assets/case-mustang-tunel.jpg", width: 1600, height: 1200, alt: "Detalle del material de insonorización sobre el piso y el túnel del Mustang", title: "Piso y túnel central" },
       { type: "image", src: "assets/case-mustang-trasera.jpg", alt: "Material de insonorización en la zona trasera del habitáculo del Mustang", title: "Zona trasera del habitáculo" },
       { type: "image", src: "assets/case-mustang-insonorizacion.jpg", alt: "Vista exterior del Ford Mustang verde en el taller Luquisound", title: "Mustang en el taller" }
     ]
@@ -22,7 +22,7 @@ window.LuquisoundCases = [
     steps: ["Material de insonorización en el piso, el túnel central y la zona trasera.", "Frente de la cabina con el tablero retirado y el panel a la vista.", "Material colocado en el panel frontal de la cabina."],
     serviceRefs: ["insonorizacion"],
     media: [
-      { type: "image", src: "assets/case-silverado-piso.jpg", alt: "Piso, túnel central y zona trasera de la cabina de la Silverado con material de insonorización BRÜDER", title: "Piso y zona trasera" },
+      { type: "image", src: "assets/case-silverado-piso.jpg", width: 1600, height: 1200, alt: "Piso, túnel central y zona trasera de la cabina de la Silverado con material de insonorización BRÜDER", title: "Piso y zona trasera" },
       { type: "image", src: "assets/case-silverado-frente.jpg", alt: "Frente de la cabina de la Silverado con el tablero retirado y el panel todavía sin material de insonorización", title: "Frente con el tablero retirado" },
       { type: "image", src: "assets/case-silverado-panel.jpg", alt: "Material de insonorización colocado en el panel frontal de la cabina de la Silverado", title: "Tratamiento del panel frontal" },
       { type: "image", src: "assets/case-silverado-insonorizacion.jpg", alt: "Vista exterior de la Chevrolet Silverado turquesa en el taller Luquisound", title: "Silverado en el taller" }
@@ -171,9 +171,9 @@ window.LuquisoundCases = [
       }
     },
     media: [
-      { type: "image", src: "assets/case-ranger-frente.jpg", alt: "Frente de la Ford Ranger gris en el taller", title: "La Ranger en el taller" },
+      { type: "image", src: "assets/case-ranger-frente.jpg", width: 900, height: 1600, alt: "Frente de la Ford Ranger gris en el taller", title: "La Ranger en el taller" },
       { type: "image", src: "assets/case-ranger-puerta.jpg", alt: "Puerta de la Ranger abierta con el revestimiento retirado y el material insonorizante a la vista", title: "Tratamiento de puerta" },
-      { type: "image", src: "assets/case-ranger-piso.jpg", alt: "Interior de la Ford Ranger sin asientos, con material de insonorización sobre el piso", title: "Tratamiento del piso" },
+      { type: "image", src: "assets/case-ranger-piso.jpg", width: 675, height: 1200, alt: "Interior de la Ford Ranger sin asientos, con material de insonorización sobre el piso", title: "Tratamiento del piso" },
       { type: "image", src: "assets/case-ranger-techo.jpg", alt: "Material adherido al techo de la cabina de la Ranger, con el tapizado retirado", title: "Tratamiento del techo" }
     ]
   },
@@ -202,10 +202,10 @@ window.LuquisoundCases = [
     },
     media: [
       { type: "image", src: "assets/case-audi-tt-frente.jpg", alt: "Frente del Audi TT 8J negro en el taller Luquisound", title: "El TT 8J en el taller" },
-      { type: "image", src: "assets/case-audi-tt-proceso.jpg", alt: "Habitáculo y puertas del TT 8J desarmados durante el montaje", title: "Interior durante el montaje" },
-      { type: "image", src: "assets/case-audi-tt-alpine.jpg", alt: "Pantalla del estéreo Alpine integrada en el tablero del Audi TT 8J", title: "Estéreo Alpine" },
+      { type: "image", src: "assets/case-audi-tt-proceso.jpg", width: 901, height: 1600, alt: "Habitáculo y puertas del TT 8J desarmados durante el montaje", title: "Interior durante el montaje" },
+      { type: "image", src: "assets/case-audi-tt-alpine.jpg", width: 900, height: 1600, alt: "Pantalla del estéreo Alpine integrada en el tablero del Audi TT 8J", title: "Estéreo Alpine" },
       { type: "image", src: "assets/case-audi-tt-baul.jpg", alt: "Detalle de la caja de audio en el baúl del Audi TT 8J", title: "Caja de audio en el baúl" },
-      { type: "image", src: "assets/case-audi-tt-interior.jpg", alt: "Líneas de iluminación Pixel LED encendidas en el tablero y la puerta del Audi TT 8J", title: "El habitáculo con Pixel LED" },
+      { type: "image", src: "assets/case-audi-tt-interior.jpg", width: 1385, height: 1600, alt: "Líneas de iluminación Pixel LED encendidas en el tablero y la puerta del Audi TT 8J", title: "El habitáculo con Pixel LED" },
       { type: "image", src: "assets/case-audi-tt-led.jpg", alt: "Detalle de la línea Pixel LED en el revestimiento de la puerta del Audi TT 8J", title: "Detalle del panel iluminado", serviceOnly: true }
     ]
   },
@@ -216,7 +216,7 @@ window.LuquisoundCases = [
     summary: "En esta moto de agua integramos parlantes tipo bala. Las fotos permiten ver su ubicación y la terminación del montaje en la carrocería de la GTI SE.",
     serviceRefs: ["audio"],
     media: [
-      { type: "image", src: "assets/case-seadoo-frente.jpg", alt: "Frente y manillar de la moto de agua Sea-Doo naranja en el taller", title: "Vista de la GTI SE" },
+      { type: "image", src: "assets/case-seadoo-frente.jpg", width: 600, height: 900, alt: "Frente y manillar de la moto de agua Sea-Doo naranja en el taller", title: "Vista de la GTI SE" },
       { type: "image", src: "assets/case-seadoo-parlante.jpg", alt: "Parlante tipo bala instalado en el lateral de la Sea-Doo", title: "Montaje del parlante" }
     ]
   },
@@ -258,7 +258,7 @@ window.LuquisoundCases = [
     },
     media: [
       { type: "image", src: "assets/case-gle-frente.jpg", alt: "Frente del Mercedes-Benz GLE 63 S negro en el taller", title: "El GLE 63 S en el taller" },
-      { type: "image", src: "assets/stars-warm.jpg", alt: "Puntos de luz en el techo del habitáculo del GLE con iluminación cálida", title: "Cielo estrellado" },
+      { type: "image", src: "assets/stars-warm.jpg", width: 1012, height: 1800, alt: "Puntos de luz en el techo del habitáculo del GLE con iluminación cálida", title: "Cielo estrellado" },
       { type: "image", src: "assets/case-gle-habitaculo.jpg", alt: "Vista amplia de los asientos y del techo estrellado del GLE 63 S", title: "El cielo estrellado desde el habitáculo" }
     ]
   },
@@ -281,7 +281,7 @@ window.LuquisoundCases = [
       }
     },
     media: [
-      { type: "image", src: "assets/case-tiguan-puerta.jpg", alt: "Parlante Helix montado en la puerta blanca de la Tiguan, junto a la lámina STP", title: "Parlante Helix y tratamiento de puerta" },
+      { type: "image", src: "assets/case-tiguan-puerta.jpg", width: 901, height: 1600, alt: "Parlante Helix montado en la puerta blanca de la Tiguan, junto a la lámina STP", title: "Parlante Helix y tratamiento de puerta" },
       { type: "image", src: "assets/case-tiguan-interior.jpg", alt: "Vista del habitáculo y de la puerta abierta de la Tiguan durante el trabajo", title: "La puerta y el habitáculo" }
     ]
   },
@@ -302,7 +302,7 @@ window.LuquisoundCases = [
       { type: "image", src: "assets/case-audi-ttrs-exterior.jpg", alt: "Detalle lateral de la carrocería gris y la rueda trasera del Audi TT RS", title: "Lateral del TT RS" },
       { type: "image", src: "assets/case-audi-ttrs-completo.jpg", alt: "Audi TT RS gris completo, visto de tres cuartos delanteros en el taller", title: "Vista completa del TT RS" },
       { type: "image", src: "assets/case-audi-ttrs-baul.jpg", alt: "Caja del subwoofer y respaldos del TT RS vistos desde el portón abierto", title: "La caja desde el portón" },
-      { type: "image", src: "assets/case-audi-ttrs-subwoofer.jpg", alt: "Caja con subwoofer montada detrás del asiento del TT RS", title: "Subwoofer detrás del asiento" }
+      { type: "image", src: "assets/case-audi-ttrs-subwoofer.jpg", width: 900, height: 1600, alt: "Caja con subwoofer montada detrás del asiento del TT RS", title: "Subwoofer detrás del asiento" }
     ]
   },
   {
@@ -382,7 +382,7 @@ window.LuquisoundCases = [
     },
     media: [
       { type: "image", src: "assets/case-f150-exterior.jpg", alt: "Vista exterior de la Ford F-150 Raptor blanca", title: "La Raptor en el taller" },
-      { type: "image", src: "assets/soundproofing.jpg", alt: "Detalle de la lámina BRÜDER aplicada en la puerta de la Ford F-150 Raptor", title: "Aplicación de BRÜDER en la puerta" }
+      { type: "image", src: "assets/soundproofing.jpg", width: 1013, height: 1800, alt: "Detalle de la lámina BRÜDER aplicada en la puerta de la Ford F-150 Raptor", title: "Aplicación de BRÜDER en la puerta" }
     ]
   },
   {

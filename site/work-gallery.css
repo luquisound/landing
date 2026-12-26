@@ -34,6 +34,9 @@
 .work-gallery-page.gallery-motion .project-card { transition: opacity var(--duration-reveal) var(--ease), transform var(--duration-reveal) var(--ease); }
 .work-gallery-page.gallery-motion .project-card:not(.is-visible) { opacity: 0; transform: translateY(18px); }
 .work-gallery-page .project-card.is-visible { opacity: 1; transform: none; }
+/* Silverado needs its image to size the card and balance the columns. */
+.work-gallery-page .gallery-wall.defer-covers img,
+.work-gallery-page.gallery-motion .gallery-wall.loading-lead .project-card:not(.is-visible, .card-silverado) img { display: none; }
 .work-gallery-page .gallery-tail { width: min(100%, var(--content-max)); margin: 24px auto 0; padding-inline: var(--page-left) var(--page-right); text-align: right; }
 .work-gallery-page .project-lightbox { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: max(16px, env(safe-area-inset-top)) var(--page-right) max(24px, env(safe-area-inset-bottom)) var(--page-left); overflow-y: auto; border: 0; background: var(--black); }
 .work-gallery-page .project-lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-2); }

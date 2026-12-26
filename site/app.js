@@ -85,7 +85,13 @@ document.querySelectorAll("dialog").forEach((dialog) => {
   dialog.addEventListener("close", () => {
     syncDialogState();
     const opener = dialogOpeners.get(dialog);
-    if (!document.querySelector("dialog[open]") && opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
+    if (!document.querySelector("dialog[open]") && opener?.isConnected && opener.getClientRects().length) {
+      opener.focus({ preventScroll: true });
+      const rect = opener.getBoundingClientRect();
+      if (rect.bottom <= (header?.getBoundingClientRect().bottom ?? 0) || rect.top >= window.innerHeight) {
+        opener.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    }
   });
 });
 document.querySelectorAll("[data-close-dialog]").forEach((button) => {
@@ -144,10 +150,11 @@ function createMediaCarousel({ region, stage, image, controls, error, onShow }) 
     animation.cancel();
   }
 
-  function loadPhoto(media) {
+  function loadPhoto(media, priority = "high") {
     const cache = preparedImages;
     if (!cache.has(media.src)) {
       const prepared = new Image();
+      prepared.fetchPriority = priority;
       prepared.src = media.src;
       const ready = prepared.decode().then(() => prepared).catch(cause => {
         cache.delete(media.src);
@@ -165,6 +172,7 @@ function createMediaCarousel({ region, stage, image, controls, error, onShow }) 
   }
 
   function commit(media, index, prepared) {
+    stage.dataset.mediaType = media.type;
     image.hidden = media.type !== "image";
     if (media.type === "image") {
       stage.style.setProperty("--media-ratio", String(prepared.naturalWidth / prepared.naturalHeight));
@@ -179,9 +187,10 @@ function createMediaCarousel({ region, stage, image, controls, error, onShow }) 
     displayedIndex = index;
     updateControls();
     announcement.textContent = `${media.type === "video" ? "Video" : "Foto"} ${index + 1} de ${items.length}: ${media.title || media.alt || "Trabajo Luquisound"}`;
+    if (connection?.saveData) return;
     for (const offset of [-1, 1]) {
       const adjacent = items[(index + offset + items.length) % items.length];
-      if (adjacent?.type === "image") loadPhoto(adjacent).catch(() => {});
+      if (adjacent?.type === "image") loadPhoto(adjacent, "low").catch(() => {});
     }
   }
 
@@ -255,6 +264,7 @@ function createMediaCarousel({ region, stage, image, controls, error, onShow }) 
     error.hidden = true;
     image.hidden = true;
     image.removeAttribute("src");
+    delete stage.dataset.mediaType;
     stage.style.removeProperty("--media-ratio");
     retry.hidden = true;
     retry.onclick = null;
@@ -263,9 +273,20 @@ function createMediaCarousel({ region, stage, image, controls, error, onShow }) 
     stage.removeAttribute("aria-busy");
   }
 
-  function setItems(media) {
+  function setItems(media, cover) {
     clear();
     items = media;
+    // Use the existing cover dimensions only when the first slide is that exact photo.
+    const first = items[0];
+    if (first?.type === "image") {
+      const matchesCover = cover?.getAttribute("src") === first.src;
+      const width = first.width || (matchesCover && Number(cover.getAttribute("width")));
+      const height = first.height || (matchesCover && Number(cover.getAttribute("height")));
+      if (width && height) {
+        stage.dataset.mediaType = "image";
+        stage.style.setProperty("--media-ratio", String(width / height));
+      }
+    }
     updateControls();
     return select(0, false);
   }
@@ -413,8 +434,11 @@ serviceCards.forEach(card => card.addEventListener("click", (event) => {
 }));
 if (serviceDialog) {
   function restoreService() {
-    const requestedService = new URLSearchParams(location.search).get("servicio");
+    const params = new URLSearchParams(location.search);
+    const requestedService = params.get("servicio");
     const card = serviceCards.find(card => card.dataset.openService === requestedService);
+    if (card && serviceDialog.open && serviceDialog.dataset.service === requestedService
+      && (!params.has("trabajo") || params.get("trabajo") === serviceDialog.dataset.work)) return;
     if (card) openService(card, false);
     else if (serviceDialog.open) {
       restoringServiceHistory = true;
@@ -446,9 +470,9 @@ if (serviceDialog) {
   });
   window.addEventListener("popstate", restoreService);
   window.addEventListener("pagehide", () => { leavingPage = true; });
-  window.addEventListener("pageshow", () => {
+  window.addEventListener("pageshow", event => {
     leavingPage = false;
-    restoreService();
+    if (event.persisted) restoreService();
   });
   restoreService();
 }

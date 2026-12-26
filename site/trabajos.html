@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="work-gallery.css">
   <script src="app.js" defer></script>
   <script src="cases.js" defer></script>
-  <script src="work-gallery.js" defer></script>
+  <script src="work-gallery.js" defer blocking="render"></script>
 </head>
 <body class="inner-page work-gallery-page">
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -61,7 +61,7 @@
 
       <div class="gallery-wall" data-columns="3">
         <a href="assets/case-mustang-insonorizacion.jpg" class="project-card card-mustang case-card" data-case="ford-mustang-insonorizacion" data-category="insonorizacion" aria-haspopup="dialog" aria-controls="project-dialog" aria-label="Ver el trabajo de insonorización del Ford Mustang">
-          <img src="assets/case-mustang-insonorizacion.jpg" alt="Ford Mustang verde fotografiado en el taller Luquisound" width="1800" height="1200" fetchpriority="high">
+          <img src="assets/case-mustang-insonorizacion.jpg" alt="Ford Mustang verde fotografiado en el taller Luquisound" width="1800" height="1200" loading="lazy" fetchpriority="high">
           <span class="card-shade" aria-hidden="true"></span>
           <span class="card-caption"><span><strong>Ford Mustang</strong><span class="card-tags">Insonorización · Piso y habitáculo</span></span><span class="arrow-ne" aria-hidden="true"></span></span>
           <span class="card-media-label">Exterior + proceso</span>
