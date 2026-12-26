@@ -147,16 +147,21 @@ export async function checkSite({ root = repositoryRoot, manifest } = {}) {
       }
       if (!Array.isArray(entry.media) || entry.media.length === 0) {
         issues.push(`${label}: media must be a nonempty array`);
-      } else {
-        for (const medium of entry.media) {
+      }
+      if (entry.workOnlyMedia !== undefined && !Array.isArray(entry.workOnlyMedia)) {
+        issues.push(`${label}: workOnlyMedia must be an array`);
+      }
+      for (const collection of ['media', 'workOnlyMedia']) {
+        if (!Array.isArray(entry[collection])) continue;
+        for (const medium of entry[collection]) {
           if (!medium || !['image', 'video'].includes(medium.type) || typeof medium.src !== 'string' || !medium.src) {
-            issues.push(`${label}: invalid media type or source`);
+            issues.push(`${label}: invalid ${collection} type or source`);
             continue;
           }
-          addReference('site/cases.js', medium.src, `media source (${entry.id})`);
+          addReference('site/cases.js', medium.src, `${collection} source (${entry.id})`);
           if (medium.poster !== undefined) {
-            if (typeof medium.poster !== 'string' || !medium.poster) issues.push(`${label}: invalid media poster`);
-            else addReference('site/cases.js', medium.poster, `media poster (${entry.id})`);
+            if (typeof medium.poster !== 'string' || !medium.poster) issues.push(`${label}: invalid ${collection} poster`);
+            else addReference('site/cases.js', medium.poster, `${collection} poster (${entry.id})`);
           }
         }
       }

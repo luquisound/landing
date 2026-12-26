@@ -149,6 +149,25 @@ test('checks catalog media paths even when they do not use the assets prefix', a
   assert.match(issues, /media poster \(example\) references unapproved path "missing.jpg"/);
 });
 
+test('checks work-only media paths and posters outside the shared service collection', async t => {
+  const options = await fixture(t, { cases: [{ ...catalog[0],
+    workOnlyMedia: [{ type: 'video', src: 'work-missing.mp4', poster: 'work-missing.jpg' }] }] });
+  const issues = (await checkSite(options)).join('\n');
+  assert.match(issues, /workOnlyMedia source \(example\) references unapproved path "work-missing.mp4"/);
+  assert.match(issues, /workOnlyMedia poster \(example\) references unapproved path "work-missing.jpg"/);
+});
+
+test('validates the optional work-only collection with the shared media rules', async t => {
+  for (const workOnlyMedia of [null, {}, [{ type: 'unknown', src: 'assets/photo.jpg' }], [{ type: 'image', src: '' }]]) {
+    const options = await fixture(t, { cases: [{ ...catalog[0], workOnlyMedia }] });
+    assert.match((await checkSite(options)).join('\n'), /workOnlyMedia/);
+  }
+  for (const workOnlyMedia of [[], [{ type: 'image', src: 'assets/photo.jpg' }]]) {
+    const options = await fixture(t, { cases: [{ ...catalog[0], workOnlyMedia }] });
+    assert.deepEqual(await checkSite(options), []);
+  }
+});
+
 test('rejects a broken or non-array catalog without hanging the check', async t => {
   for (const source of ['while (true) {}', 'window.LuquisoundCases = {};', 'window.LuquisoundCases = null;']) {
     const options = await fixture(t, { entries: { 'site/cases.js': source } });
